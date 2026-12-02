@@ -16,6 +16,9 @@ class CFG_Updater {
 
 	const REPO = 'https://github.com/bombora-tech/choose-free-gift-plugin/';
 
+	/** @var object|null Plugin Update Checker instance. */
+	public static $checker = null;
+
 	public static function init() {
 		$loader = CFG_PATH . 'lib/plugin-update-checker/plugin-update-checker.php';
 		if ( ! file_exists( $loader ) ) {
@@ -32,6 +35,7 @@ class CFG_Updater {
 			CFG_FILE,
 			'choose-free-gift'
 		);
+		self::$checker = $checker;
 
 		$api = $checker->getVcsApi();
 		if ( $api && method_exists( $api, 'enableReleaseAssets' ) ) {
