@@ -19,6 +19,38 @@ class CFG_Updater {
 	/** @var object|null Plugin Update Checker instance. */
 	public static $checker = null;
 
+	/**
+	 * Force a check now; returns update object or null.
+	 */
+	public static function check_now() {
+		if ( ! self::$checker ) {
+			return null;
+		}
+		self::$checker->checkForUpdates();
+		delete_site_transient( 'update_plugins' ); // WP rebuilds it, PUC injects the update again.
+		return self::$checker->getUpdate();
+	}
+
+	/**
+	 * @return array{installed:string,latest:?string,last_check:int,update:?object}
+	 */
+	public static function status() {
+		$c      = self::$checker;
+		$update = $c ? $c->getUpdate() : null;
+		$state  = $c ? $c->getUpdateState() : null;
+		return array(
+			'installed'  => CFG_VERSION,
+			'latest'     => $update ? $update->version : null,
+			'last_check' => $state ? (int) $state->getLastCheck() : 0,
+			'update'     => $update,
+		);
+	}
+
+	public static function upgrade_url() {
+		$file = plugin_basename( CFG_FILE );
+		return wp_nonce_url( self_admin_url( 'update.php?action=upgrade-plugin&plugin=' . rawurlencode( $file ) ), 'upgrade-plugin_' . $file );
+	}
+
 	public static function init() {
 		$loader = CFG_PATH . 'lib/plugin-update-checker/plugin-update-checker.php';
 		if ( ! file_exists( $loader ) ) {
@@ -33,7 +65,8 @@ class CFG_Updater {
 		$checker = \YahnisElsts\PluginUpdateChecker\v5\PucFactory::buildUpdateChecker(
 			apply_filters( 'cfg_update_repository', self::REPO ),
 			CFG_FILE,
-			'choose-free-gift'
+			'choose-free-gift',
+			(int) apply_filters( 'cfg_update_check_hours', 3 )
 		);
 		self::$checker = $checker;
 

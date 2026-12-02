@@ -15,6 +15,66 @@ class CFG_Admin {
 		add_action( 'admin_menu', array( __CLASS__, 'menu' ), 60 );
 		add_action( 'admin_init', array( __CLASS__, 'register' ) );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'assets' ) );
+		add_action( 'admin_post_cfg_check_updates', array( __CLASS__, 'handle_check_updates' ) );
+	}
+
+	public static function handle_check_updates() {
+		if ( ! current_user_can( 'update_plugins' ) ) {
+			wp_die( esc_html__( 'Not allowed.', 'choose-free-gift' ) );
+		}
+		check_admin_referer( 'cfg_check_updates' );
+		if ( class_exists( 'CFG_Updater' ) ) {
+			CFG_Updater::check_now();
+		}
+		wp_safe_redirect( admin_url( 'admin.php?page=' . self::PAGE . '&cfg_checked=1' ) );
+		exit;
+	}
+
+	private static function render_update_box() {
+		if ( ! class_exists( 'CFG_Updater' ) || ! current_user_can( 'update_plugins' ) ) {
+			return;
+		}
+		$st = CFG_Updater::status();
+		?>
+		<div class="notice <?php echo $st['latest'] ? 'notice-warning' : 'notice-info'; ?> inline" style="padding:10px 12px">
+			<p style="margin:0 0 6px">
+				<strong><?php esc_html_e( 'Updates', 'choose-free-gift' ); ?>:</strong>
+				<?php
+				/* translators: %s version */
+				printf( esc_html__( 'installed %s', 'choose-free-gift' ), '<code>' . esc_html( $st['installed'] ) . '</code>' );
+				echo ' · ';
+				if ( $st['latest'] ) {
+					/* translators: %s version */
+					printf( esc_html__( 'new version %s available on GitHub', 'choose-free-gift' ), '<strong>' . esc_html( $st['latest'] ) . '</strong>' );
+				} else {
+					esc_html_e( 'up to date', 'choose-free-gift' );
+				}
+				echo ' · ';
+				if ( $st['last_check'] ) {
+					/* translators: %s time ago */
+					printf( esc_html__( 'last checked %s ago', 'choose-free-gift' ), esc_html( human_time_diff( $st['last_check'] ) ) );
+				} else {
+					esc_html_e( 'not checked yet', 'choose-free-gift' );
+				}
+				?>
+			</p>
+			<p style="margin:0;display:flex;gap:8px;align-items:center">
+				<?php if ( $st['latest'] ) : ?>
+					<a class="button button-primary" href="<?php echo esc_url( CFG_Updater::upgrade_url() ); ?>">
+						<?php
+						/* translators: %s version */
+						printf( esc_html__( 'Update to %s', 'choose-free-gift' ), esc_html( $st['latest'] ) );
+						?>
+					</a>
+				<?php endif; ?>
+				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="margin:0">
+					<input type="hidden" name="action" value="cfg_check_updates">
+					<?php wp_nonce_field( 'cfg_check_updates' ); ?>
+					<button type="submit" class="button"><?php esc_html_e( 'Check now', 'choose-free-gift' ); ?></button>
+				</form>
+			</p>
+		</div>
+		<?php
 	}
 
 	public static function menu() {
@@ -120,6 +180,7 @@ class CFG_Admin {
 		?>
 		<div class="wrap">
 			<h1><?php esc_html_e( 'Choose Free Gift', 'choose-free-gift' ); ?></h1>
+			<?php self::render_update_box(); ?>
 			<p><?php esc_html_e( 'Customer picks 1 of 3 gifts (price 0) when the goods total after discounts reaches the threshold. Shipping and fees never count.', 'choose-free-gift' ); ?></p>
 			<?php if ( CFG_Settings::wpml_active() ) : ?>
 				<div class="notice notice-info inline"><p><?php esc_html_e( 'WPML detected: gifts are stored in the default language and mapped to every translation automatically. Custom texts are registered in WPML → String Translation (context "choose-free-gift"); untranslated custom texts fall back to the built-in translation of the language.', 'choose-free-gift' ); ?></p></div>
