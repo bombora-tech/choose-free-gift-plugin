@@ -3,7 +3,7 @@
  * Plugin Name:       Choose Free Gift
  * Plugin URI:        https://github.com/bombora-tech/choose-free-gift-plugin
  * Description:       Customer chooses 1 of 3 free gifts in the cart once the discounted goods total reaches a threshold. Combined progress bar for free gift + free shipping. Works with WPML and single-language sites.
- * Version:           1.2.0
+ * Version:           1.3.0
  * Author:            Bombora group s.r.o.
  * Text Domain:       choose-free-gift
  * Requires at least: 6.0
@@ -16,7 +16,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'CFG_VERSION', '1.2.0' );
+define( 'CFG_VERSION', '1.3.0' );
 define( 'CFG_FILE', __FILE__ );
 define( 'CFG_PATH', plugin_dir_path( __FILE__ ) );
 define( 'CFG_URL', plugin_dir_url( __FILE__ ) );

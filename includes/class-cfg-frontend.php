@@ -278,7 +278,7 @@ class CFG_Frontend {
 				foreach ( $milestones as $m ) :
 					$pos = $max > 0 ? $m['amount'] / $max * 100 : 100;
 					?>
-					<span class="cfg-bar__marker cfg-bar__marker--<?php echo esc_attr( $m['type'] ); ?><?php echo $m['reached'] ? ' is-reached' : ''; ?><?php echo $pos >= 99 ? ' is-end' : ''; ?>" style="left:<?php echo esc_attr( round( $pos, 2 ) ); ?>%">
+					<span class="cfg-bar__marker cfg-bar__marker--<?php echo esc_attr( $m['type'] ); ?><?php echo $m['reached'] ? ' is-reached' : ''; ?><?php echo $pos >= 70 ? ' is-end' : ( $pos <= 30 ? ' is-start' : '' ); ?>" style="left:<?php echo esc_attr( round( $pos, 2 ) ); ?>%">
 						<span class="cfg-bar__icon" aria-hidden="true"><?php echo self::icon( $m['reached'] ? 'check' : $m['icon'] ); // phpcs:ignore ?></span>
 						<span class="cfg-bar__label"><?php echo esc_html( $m['label'] ); ?> <span class="cfg-bar__amount"><?php echo wp_kses_post( CFG_Thresholds::price( $m['amount'] ) ); ?></span></span>
 					</span>
@@ -325,7 +325,7 @@ class CFG_Frontend {
 
 		$threshold_html = CFG_Thresholds::price( $st['gift_threshold'] );
 		if ( ! $eligible ) {
-			$status = CFG_Texts::get( 'chooser_locked', array( 'remaining' => '<strong>' . CFG_Thresholds::price( $st['gift_remaining'] ) . '</strong>', 'threshold' => $threshold_html ) );
+			$status = CFG_Texts::get( 'chooser_locked', array( 'remaining' => '<strong>' . CFG_Thresholds::price( $st['gift_remaining'] ) . '</strong>', 'threshold' => '<strong>' . $threshold_html . '</strong>' ) );
 		} elseif ( is_int( $choice ) ) {
 			$status = CFG_Texts::get( 'chooser_selected', array( 'threshold' => $threshold_html ) );
 		} elseif ( 'checkout' === $context && '' === $choice ) {
@@ -348,9 +348,23 @@ class CFG_Frontend {
 				<span class="cfg-chooser__icon"><?php echo self::icon( 'gift' ); // phpcs:ignore ?></span>
 				<div>
 					<p class="cfg-chooser__title"><?php echo esc_html( CFG_Texts::get( 'chooser_title' ) ); ?></p>
-					<p class="cfg-chooser__status"><?php echo wp_kses_post( $status ); ?></p>
+					<?php if ( $eligible ) : ?>
+						<p class="cfg-chooser__status"><?php echo wp_kses_post( $status ); ?></p>
+					<?php endif; ?>
 				</div>
 			</div>
+			<?php
+			if ( ! $eligible ) :
+				$pct = $st['gift_threshold'] > 0 ? min( 100, $st['total'] / $st['gift_threshold'] * 100 ) : 0;
+				?>
+				<div class="cfg-chooser__unlock" role="status">
+					<span class="cfg-chooser__unlock-icon"><?php echo self::icon( 'lock' ); // phpcs:ignore ?></span>
+					<div class="cfg-chooser__unlock-body">
+						<p class="cfg-chooser__unlock-text"><?php echo wp_kses_post( $status ); ?></p>
+						<div class="cfg-chooser__unlock-track"><span style="width:<?php echo esc_attr( round( $pct, 1 ) ); ?>%"></span></div>
+					</div>
+				</div>
+			<?php endif; ?>
 			<div class="cfg-chooser__grid" role="radiogroup" aria-label="<?php echo esc_attr( CFG_Texts::get( 'chooser_title' ) ); ?>">
 				<?php
 				foreach ( $gifts as $g ) :
