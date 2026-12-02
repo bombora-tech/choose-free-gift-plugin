@@ -178,12 +178,12 @@ class CFG_Thresholds {
 	/**
 	 * Full state for rendering (bar + chooser).
 	 */
-	public static function state() {
+	public static function state( $total_override = null ) {
 		$gift     = self::gift_threshold();
 		$shipping = self::shipping_threshold();
-		$total    = self::goods_total();
+		$total    = null === $total_override ? self::goods_total() : (float) $total_override;
 
-		$ship_total = $shipping ? self::goods_total( $shipping['ignore_discounts'] ) : 0.0;
+		$ship_total = null !== $total_override ? $total : ( $shipping ? self::goods_total( $shipping['ignore_discounts'] ) : 0.0 );
 
 		return array(
 			'total'              => $total,

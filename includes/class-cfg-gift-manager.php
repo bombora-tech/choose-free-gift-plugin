@@ -130,6 +130,11 @@ class CFG_Gift_Manager {
 		foreach ( $cart->cart_contents as $key => $item ) {
 			if ( self::is_gift_item( $item ) && isset( $item['data'] ) && $item['data'] instanceof WC_Product ) {
 				$item['data']->set_price( 0 );
+				if ( ! CFG_Settings::is( 'show_regular_price' ) ) {
+					// Blocks show "regular → sale" otherwise.
+					$item['data']->set_regular_price( 0 );
+					$item['data']->set_sale_price( '' );
+				}
 				if ( 1 !== (int) $item['quantity'] ) {
 					$cart->cart_contents[ $key ]['quantity'] = 1;
 				}
@@ -143,6 +148,10 @@ class CFG_Gift_Manager {
 			$cart_item[ self::ITEM_SOURCE ] = absint( $values[ self::ITEM_SOURCE ] ?? 0 );
 			$cart_item['quantity']          = 1;
 			$cart_item['data']->set_price( 0 );
+			if ( ! CFG_Settings::is( 'show_regular_price' ) ) {
+				$cart_item['data']->set_regular_price( 0 );
+				$cart_item['data']->set_sale_price( '' );
+			}
 		}
 		return $cart_item;
 	}
@@ -302,18 +311,25 @@ class CFG_Gift_Manager {
 
 	public static function mini_cart_quantity_html( $html, $item, $key ) {
 		if ( self::is_gift_item( $item ) ) {
-			return '<span class="quantity">1 &times; <span class="cfg-free">' . esc_html( CFG_Texts::get( 'free_label' ) ) . '</span></span>';
+			return '<span class="quantity">1 &times; ' . self::price_tag() . '</span>';
 		}
 		return $html;
 	}
 
 	public static function price_html( $html, $item ) {
 		if ( self::is_gift_item( $item ) ) {
-			$regular = (float) wc_get_price_to_display( wc_get_product( $item['data']->get_id() ) );
-			$out     = $regular > 0 ? '<del>' . wc_price( $regular ) . '</del> ' : '';
-			return $out . '<ins class="cfg-free">' . esc_html( CFG_Texts::get( 'free_label' ) ) . '</ins>';
+			$out = '';
+			if ( CFG_Settings::is( 'show_regular_price' ) ) {
+				$regular = (float) wc_get_price_to_display( wc_get_product( $item['data']->get_id() ) );
+				$out     = $regular > 0 ? '<del>' . wc_price( $regular ) . '</del> ' : '';
+			}
+			return $out . self::price_tag();
 		}
 		return $html;
+	}
+
+	public static function price_tag() {
+		return '<span class="cfg-price-tag">' . esc_html( CFG_Texts::get( 'price_label' ) ) . '</span>';
 	}
 
 	public static function name_html( $name, $item, $key ) {

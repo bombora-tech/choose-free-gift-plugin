@@ -26,6 +26,26 @@
 		return keys;
 	}
 
+	/**
+	 * Bricks element / shortcode wins over automatic placement → drop auto copies.
+	 */
+	function dedupe() {
+		$('[data-cfg-auto]').each(function () {
+			var $a = $(this);
+			var type = $a.attr('data-cfg-widget');
+			var isMini = function (ctx) {
+				return ctx === 'minicart' || ctx === 'compact';
+			};
+			var mini = isMini($a.attr('data-cfg-context'));
+			var explicit = $('[data-cfg-widget="' + type + '"]:not([data-cfg-auto])').filter(function () {
+				return isMini($(this).attr('data-cfg-context')) === mini;
+			});
+			if (explicit.length) {
+				$a.remove();
+			}
+		});
+	}
+
 	function apply(data) {
 		if (!data) {
 			return;
@@ -133,6 +153,21 @@
 		'updated_cart_totals updated_wc_div removed_from_cart added_to_cart updated_checkout wc_cart_emptied',
 		scheduleRefresh
 	);
+
+	// Cart & Checkout blocks: CSS class on gift lines (price replaced by the GIFT label via CSS).
+	if (window.wc && window.wc.blocksCheckout && window.wc.blocksCheckout.registerCheckoutFilters) {
+		var isGift = function (extensions) {
+			return !!(extensions && extensions['choose-free-gift'] && extensions['choose-free-gift'].is_gift);
+		};
+		window.wc.blocksCheckout.registerCheckoutFilters('choose-free-gift', {
+			cartItemClass: function (value, extensions) {
+				return isGift(extensions) ? (value ? value + ' ' : '') + 'cfg-gift-item' : value;
+			}
+		});
+	}
+
+	$(dedupe);
+	$(document.body).on('wc_fragments_refreshed wc_fragments_loaded', dedupe);
 
 	// Cart & Checkout blocks: refresh when the store cart totals change.
 	$(function () {

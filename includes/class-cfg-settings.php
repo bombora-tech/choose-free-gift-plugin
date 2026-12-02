@@ -37,6 +37,7 @@ class CFG_Settings {
 			'allow_none'             => 'yes',
 			'show_locked'            => 'yes',
 			'hide_out_of_stock'      => 'no',
+			'show_regular_price'     => 'no', // no = only the "GIFT" label, no price anywhere.
 			'auto_select_first'      => 'no',
 			'place_cart_bar'         => 'yes',
 			'place_cart_chooser'     => 'yes',
@@ -49,10 +50,21 @@ class CFG_Settings {
 		);
 	}
 
+	public static function bricks_active() {
+		return defined( 'BRICKS_VERSION' ) || 'bricks' === get_template();
+	}
+
 	public static function all() {
 		if ( null === self::$cache ) {
-			$saved       = get_option( self::OPTION, array() );
-			self::$cache = wp_parse_args( is_array( $saved ) ? $saved : array(), self::defaults() );
+			$saved    = get_option( self::OPTION, array() );
+			$defaults = self::defaults();
+			if ( self::bricks_active() ) {
+				// Bricks templates use the plugin's Bricks elements; hooks only as fallback.
+				foreach ( array( 'place_cart_bar', 'place_cart_chooser', 'place_checkout_bar', 'place_checkout_chooser' ) as $k ) {
+					$defaults[ $k ] = 'no';
+				}
+			}
+			self::$cache = wp_parse_args( is_array( $saved ) ? $saved : array(), $defaults );
 		}
 		return self::$cache;
 	}

@@ -50,7 +50,15 @@ class CFG_Frontend {
 		wp_enqueue_style( 'cfg-frontend', CFG_URL . 'assets/css/cfg-frontend.css', array(), CFG_VERSION );
 		wp_add_inline_style( 'cfg-frontend', ':root{--cfg-accent:' . esc_attr( CFG_Settings::get( 'accent_color' ) ) . ';}' );
 
-		wp_enqueue_script( 'cfg-frontend', CFG_URL . 'assets/js/cfg-frontend.js', array( 'jquery' ), CFG_VERSION, true );
+		$label = str_replace( array( '\\', '"' ), array( '\\\\', '\\"' ), CFG_Texts::get( 'price_label' ) );
+		wp_add_inline_style( 'cfg-frontend', ':root{--cfg-gift-label:"' . wp_strip_all_tags( $label ) . '";}' );
+
+		$deps = array( 'jquery' );
+		// Cart/Checkout blocks: needed for registerCheckoutFilters (gift line CSS class).
+		if ( ( is_cart() || is_checkout() ) && wp_script_is( 'wc-blocks-checkout', 'registered' ) ) {
+			$deps[] = 'wc-blocks-checkout';
+		}
+		wp_enqueue_script( 'cfg-frontend', CFG_URL . 'assets/js/cfg-frontend.js', $deps, CFG_VERSION, true );
 		wp_localize_script(
 			'cfg-frontend',
 			'cfgData',
@@ -69,31 +77,31 @@ class CFG_Frontend {
 
 	public static function hook_cart_bar() {
 		if ( CFG_Settings::is( 'place_cart_bar' ) ) {
-			echo self::widget( 'bar', 'cart' ); // phpcs:ignore WordPress.Security.EscapeOutput
+			echo self::widget( 'bar', 'cart', array( 'auto' => true ) ); // phpcs:ignore WordPress.Security.EscapeOutput
 		}
 	}
 
 	public static function hook_cart_chooser() {
 		if ( CFG_Settings::is( 'place_cart_chooser' ) ) {
-			echo self::widget( 'chooser', 'cart' ); // phpcs:ignore WordPress.Security.EscapeOutput
+			echo self::widget( 'chooser', 'cart', array( 'auto' => true ) ); // phpcs:ignore WordPress.Security.EscapeOutput
 		}
 	}
 
 	public static function hook_minicart_bar() {
 		if ( CFG_Settings::is( 'place_minicart_bar' ) ) {
-			echo self::widget( 'bar', 'minicart' ); // phpcs:ignore WordPress.Security.EscapeOutput
+			echo self::widget( 'bar', 'minicart', array( 'auto' => true ) ); // phpcs:ignore WordPress.Security.EscapeOutput
 		}
 	}
 
 	public static function hook_checkout_bar() {
 		if ( CFG_Settings::is( 'place_checkout_bar' ) ) {
-			echo self::widget( 'bar', 'checkout' ); // phpcs:ignore WordPress.Security.EscapeOutput
+			echo self::widget( 'bar', 'checkout', array( 'auto' => true ) ); // phpcs:ignore WordPress.Security.EscapeOutput
 		}
 	}
 
 	public static function hook_checkout_chooser() {
 		if ( CFG_Settings::is( 'place_checkout_chooser' ) ) {
-			echo self::widget( 'chooser', 'checkout' ); // phpcs:ignore WordPress.Security.EscapeOutput
+			echo self::widget( 'chooser', 'checkout', array( 'auto' => true ) ); // phpcs:ignore WordPress.Security.EscapeOutput
 		}
 	}
 
@@ -101,8 +109,8 @@ class CFG_Frontend {
 		if ( ! CFG_Settings::is( 'place_blocks' ) ) {
 			return $html;
 		}
-		$pre  = CFG_Settings::is( 'place_cart_bar' ) ? self::widget( 'bar', 'cart' ) : '';
-		$pre .= CFG_Settings::is( 'place_cart_chooser' ) ? self::widget( 'chooser', 'cart' ) : '';
+		$pre  = CFG_Settings::is( 'place_cart_bar' ) ? self::widget( 'bar', 'cart', array( 'auto' => true ) ) : '';
+		$pre .= CFG_Settings::is( 'place_cart_chooser' ) ? self::widget( 'chooser', 'cart', array( 'auto' => true ) ) : '';
 		return $pre . $html;
 	}
 
@@ -110,8 +118,8 @@ class CFG_Frontend {
 		if ( ! CFG_Settings::is( 'place_blocks' ) ) {
 			return $html;
 		}
-		$pre  = CFG_Settings::is( 'place_checkout_bar' ) ? self::widget( 'bar', 'checkout' ) : '';
-		$pre .= CFG_Settings::is( 'place_checkout_chooser' ) ? self::widget( 'chooser', 'checkout' ) : '';
+		$pre  = CFG_Settings::is( 'place_checkout_bar' ) ? self::widget( 'bar', 'checkout', array( 'auto' => true ) ) : '';
+		$pre .= CFG_Settings::is( 'place_checkout_chooser' ) ? self::widget( 'chooser', 'checkout', array( 'auto' => true ) ) : '';
 		return $pre . $html;
 	}
 
@@ -144,29 +152,70 @@ class CFG_Frontend {
 	/**
 	 * Persistent wrapper – JS refreshes its inner HTML after cart changes.
 	 */
-	public static function widget( $type, $context ) {
+	/** @var array Types rendered explicitly (Bricks element / shortcode) on this page. */
+	private static $explicit = array();
+
+	/**
+	 * @param array $args auto (bool) – automatic placement, skipped when an explicit one exists;
+	 *                    preview ('locked'|'unlocked') – builder demo when the cart is empty.
+	 */
+	public static function widget( $type, $context, array $args = array() ) {
 		if ( ! CFG_Settings::is( 'enabled' ) ) {
 			return '';
 		}
-		$inner = self::inner( $type, $context );
+		$auto    = ! empty( $args['auto'] );
+		$preview = isset( $args['preview'] ) ? $args['preview'] : null;
+		$scope   = in_array( $context, array( 'minicart', 'compact' ), true ) ? 'mini' : 'page';
+
+		if ( $auto && ! empty( self::$explicit[ $type . '|' . $scope ] ) ) {
+			return '';
+		}
+		if ( ! $auto ) {
+			self::$explicit[ $type . '|' . $scope ] = true;
+		}
+
+		$inner = self::inner( $type, $context, $preview );
 		return sprintf(
-			'<div class="cfg-widget cfg-widget--%1$s cfg-ctx-%2$s%3$s" data-cfg-widget="%1$s" data-cfg-context="%2$s">%4$s</div>',
+			'<div class="cfg-widget cfg-widget--%1$s cfg-ctx-%2$s%3$s" data-cfg-widget="%1$s" data-cfg-context="%2$s"%4$s>%5$s</div>',
 			esc_attr( $type ),
 			esc_attr( $context ),
 			'' === $inner ? ' cfg-empty' : '',
+			$auto ? ' data-cfg-auto="1"' : '',
 			$inner
 		);
 	}
 
-	public static function inner( $type, $context ) {
-		if ( ! function_exists( 'WC' ) || ! WC()->cart || WC()->cart->is_empty() ) {
-			return '';
+	public static function inner( $type, $context, $preview = null ) {
+		$has_cart = function_exists( 'WC' ) && WC()->cart && ! WC()->cart->is_empty();
+		if ( ! $has_cart ) {
+			return $preview ? self::preview( $type, $context, $preview ) : '';
 		}
 		return 'chooser' === $type ? self::chooser_html( $context ) : self::bar_html( $context );
 	}
 
-	public static function bar_html( $context ) {
-		$st        = CFG_Thresholds::state();
+	/**
+	 * Demo rendering for the Bricks builder (empty cart).
+	 */
+	public static function preview( $type, $context, $mode ) {
+		if ( ! function_exists( 'WC' ) ) {
+			return '';
+		}
+		$gift  = CFG_Thresholds::gift_threshold();
+		$base  = $gift ? $gift : 1800;
+		$total = 'unlocked' === $mode ? $base : round( $base * 0.8 );
+		$ids   = CFG_Settings::gift_source_ids();
+		$demo  = 'unlocked' === $mode && $ids ? $ids[0] : '';
+		return 'chooser' === $type ? self::chooser_html( $context, $total, $demo ) : self::bar_html( $context, $total );
+	}
+
+	public static function is_builder() {
+		return ( function_exists( 'bricks_is_builder' ) && bricks_is_builder() )
+			|| ( function_exists( 'bricks_is_builder_call' ) && bricks_is_builder_call() )
+			|| ( function_exists( 'bricks_is_builder_iframe' ) && bricks_is_builder_iframe() );
+	}
+
+	public static function bar_html( $context, $total_override = null ) {
+		$st        = CFG_Thresholds::state( $total_override );
 		$has_gift  = CFG_Settings::enabled() && null !== $st['gift_threshold'];
 		$has_ship  = null !== $st['shipping_threshold'];
 		if ( ! $has_gift && ! $has_ship ) {
@@ -240,11 +289,11 @@ class CFG_Frontend {
 		return trim( ob_get_clean() );
 	}
 
-	public static function chooser_html( $context ) {
+	public static function chooser_html( $context, $total_override = null, $demo_choice = null ) {
 		if ( ! CFG_Settings::enabled() ) {
 			return '';
 		}
-		$st = CFG_Thresholds::state();
+		$st = CFG_Thresholds::state( $total_override );
 		if ( null === $st['gift_threshold'] ) {
 			return '';
 		}
@@ -253,7 +302,7 @@ class CFG_Frontend {
 			return '';
 		}
 
-		$choice = CFG_Gift_Manager::get_choice();
+		$choice = null !== $demo_choice ? $demo_choice : CFG_Gift_Manager::get_choice();
 		$gifts  = array();
 		foreach ( CFG_Settings::gift_source_ids() as $source_id ) {
 			$product = CFG_Gift_Manager::gift_product( $source_id );
@@ -318,10 +367,10 @@ class CFG_Frontend {
 						<span class="cfg-gift__body">
 							<span class="cfg-gift__name"><?php echo esc_html( $p->get_name() ); ?></span>
 							<span class="cfg-gift__price">
-								<?php if ( $regular > 0 ) : ?>
+								<?php if ( CFG_Settings::is( 'show_regular_price' ) && $regular > 0 ) : ?>
 									<del><?php echo wp_kses_post( wc_price( $regular ) ); ?></del>
 								<?php endif; ?>
-								<ins><?php echo esc_html( CFG_Texts::get( 'free_label' ) ); ?></ins>
+								<?php echo CFG_Gift_Manager::price_tag(); // phpcs:ignore ?>
 							</span>
 							<span class="cfg-gift__btn">
 								<?php
@@ -408,6 +457,27 @@ class CFG_Frontend {
 	}
 
 	public static function register_store_api() {
+		if ( function_exists( 'woocommerce_store_api_register_endpoint_data' ) && class_exists( '\\Automattic\\WooCommerce\\StoreApi\\Schemas\\V1\\CartItemSchema' ) ) {
+			woocommerce_store_api_register_endpoint_data(
+				array(
+					'endpoint'        => \Automattic\WooCommerce\StoreApi\Schemas\V1\CartItemSchema::IDENTIFIER,
+					'namespace'       => 'choose-free-gift',
+					'data_callback'   => static function ( $cart_item ) {
+						return array( 'is_gift' => CFG_Gift_Manager::is_gift_item( $cart_item ) );
+					},
+					'schema_callback' => static function () {
+						return array(
+							'is_gift' => array(
+								'type'     => 'boolean',
+								'context'  => array( 'view', 'edit' ),
+								'readonly' => true,
+							),
+						);
+					},
+					'schema_type'     => ARRAY_A,
+				)
+			);
+		}
 		if ( ! function_exists( 'woocommerce_store_api_register_update_callback' ) ) {
 			return;
 		}
@@ -424,7 +494,7 @@ class CFG_Frontend {
 
 	public static function fragments( $fragments ) {
 		if ( CFG_Settings::is( 'place_minicart_bar' ) ) {
-			$fragments['div.cfg-widget--bar.cfg-ctx-minicart'] = self::widget( 'bar', 'minicart' );
+			$fragments['div.cfg-widget--bar.cfg-ctx-minicart'] = self::widget( 'bar', 'minicart', array( 'auto' => true ) );
 		}
 		return $fragments;
 	}

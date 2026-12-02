@@ -54,7 +54,7 @@ class CFG_Admin {
 		$defaults = CFG_Settings::defaults();
 		$out      = array();
 
-		$yes_no = array( 'enabled', 'allow_none', 'show_locked', 'hide_out_of_stock', 'auto_select_first', 'place_cart_bar', 'place_cart_chooser', 'place_minicart_bar', 'place_checkout_bar', 'place_checkout_chooser', 'place_blocks' );
+		$yes_no = array( 'enabled', 'allow_none', 'show_locked', 'show_regular_price', 'hide_out_of_stock', 'auto_select_first', 'place_cart_bar', 'place_cart_chooser', 'place_minicart_bar', 'place_checkout_bar', 'place_checkout_chooser', 'place_blocks' );
 		foreach ( $yes_no as $key ) {
 			$out[ $key ] = ! empty( $input[ $key ] ) ? 'yes' : 'no';
 		}
@@ -215,6 +215,7 @@ class CFG_Admin {
 							self::checkbox( 'show_locked', __( 'Show gifts (locked) below the threshold', 'choose-free-gift' ), __( 'recommended – motivates to add items', 'choose-free-gift' ) );
 							self::checkbox( 'allow_none', __( 'Offer "No gift" option', 'choose-free-gift' ) );
 							self::checkbox( 'auto_select_first', __( 'Auto-add the first available gift when the threshold is reached', 'choose-free-gift' ), __( 'customer can still switch or remove it', 'choose-free-gift' ) );
+							self::checkbox( 'show_regular_price', __( 'Show crossed-out regular price of gifts', 'choose-free-gift' ), __( 'off = only the "GIFT" label, no price', 'choose-free-gift' ) );
 							self::checkbox( 'hide_out_of_stock', __( 'Hide out-of-stock gifts (otherwise shown as sold out)', 'choose-free-gift' ) );
 							?>
 						</td>
@@ -230,7 +231,7 @@ class CFG_Admin {
 							self::checkbox( 'place_checkout_chooser', __( 'Checkout – gift chooser', 'choose-free-gift' ) );
 							self::checkbox( 'place_blocks', __( 'Cart/Checkout blocks – insert above the block', 'choose-free-gift' ) );
 							?>
-							<p class="description"><?php esc_html_e( 'Bricks / page builders: use shortcodes [cfg_progress_bar] and [cfg_gift_chooser] (or [cfg_free_gift] for both) and switch off the matching automatic placement.', 'choose-free-gift' ); ?></p>
+							<p class="description"><?php esc_html_e( 'Bricks: add the elements "Free Gift – Progress bar" and "Free Gift – Chooser" (category WooCommerce) to your Cart / Checkout templates. Automatic placement is only a fallback – if a Bricks element or shortcode is on the page, the automatic copy is removed. Other builders: shortcodes [cfg_progress_bar], [cfg_gift_chooser], [cfg_free_gift].', 'choose-free-gift' ); ?></p>
 						</td>
 					</tr>
 					<tr>

@@ -5,6 +5,7 @@ Zákazník si v košíku vybere **1 ze 3 dárků zdarma**, jakmile hodnota zbož
 ## Jak to funguje
 - **Do částky se počítá jen zboží po slevových kupónech** (bez dopravy a poplatků, volitelně s/bez DPH). 2 000 Kč − kupón 500 Kč = 1 500 Kč → bez dárku.
 - Pod prahem jsou dárky vidět **uzamčené** („Nakupte ještě za 300 Kč…“) – motivace přidat zboží.
+- U dárků se **nezobrazuje cena** – jen štítek **DÁREK** (výběr, košík, mini košík, blokový košík/pokladna). Přeškrtnutou cenu lze volitelně zapnout v nastavení.
 - Nad prahem si zákazník klikne na dárek → přidá se jako samostatný řádek za 0 Kč, množství 1. Výběr lze změnit, nebo zvolit „Nechci dárek“.
 - Klesne-li hodnota pod práh (odebrání zboží, kupón), dárek se odebere s upozorněním. Po opětovném překročení se **vrátí sám** (volba se pamatuje v session).
 - Ruční odebrání dárku z košíku = „Nechci dárek“.
@@ -20,9 +21,20 @@ Zákazník si v košíku vybere **1 ze 3 dárků zdarma**, jakmile hodnota zbož
 ## Nastavení
 WooCommerce → **Free Gift**: 3 produkty, tabulka prahů, chování, umístění, barva, texty.
 
-## Umístění
-Automaticky: klasický košík (bar nad košíkem, výběr nad součty), mini košík (bar), pokladna, bloky Košík/Pokladna.
-**Bricks / page builder** – shortcody (a vypnout odpovídající automatické umístění):
+## Bricks Builder
+Plugin registruje 2 nativní elementy (kategorie **WooCommerce**):
+- **Free Gift – Progress bar** – volba „Kompaktní“ pro mini košík / off-canvas.
+- **Free Gift – Chooser** – umístění Košík / Pokladna (na pokladně připomínka, pokud zákazník nárok má a nevybral).
+
+Obě mají v builderu **náhled** i s prázdným košíkem (přepínač „pod limitem / limit dosažen“) a skupinu stylů *Free Gift style*: barvy, radius, typografie titulku/stavu/názvu/tlačítka, pozadí štítku DÁREK, počet sloupců.
+
+Na webu s Bricks jsou automatická umístění v košíku a pokladně ve výchozím stavu **vypnutá** – elementy vložíš do Bricks šablon Košík / Pokladna. Pokud je na stránce element (nebo shortcode), automaticky vložená kopie se sama odstraní, takže nevzniknou duplicity. Bar v mini košíku (Bricks element Mini cart) zůstává automaticky zapnutý.
+
+AJAXové aktualizace Bricks košíku (změna množství, kupón, přidání do košíku, mini košík) obnovují bar i výběr dárku bez reloadu.
+
+## Další umístění
+Automaticky (bez Bricks): klasický košík, mini košík, pokladna, bloky Košík/Pokladna.
+Shortcody pro jiné buildery:
 - `[cfg_progress_bar]` – progress bar
 - `[cfg_gift_chooser]` – výběr dárku
 - `[cfg_free_gift]` – obojí

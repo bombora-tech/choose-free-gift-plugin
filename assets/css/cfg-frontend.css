@@ -65,12 +65,18 @@
 .cfg-bar__amount { font-weight: 600; }
 
 /* Mini cart – compact */
-.cfg-ctx-minicart .cfg-bar { padding: 10px 12px 30px; }
-.cfg-ctx-minicart .cfg-bar__msg { font-size: 13px; margin-bottom: 12px; }
-.cfg-ctx-minicart .cfg-bar__icon { width: 22px; height: 22px; font-size: 11px; }
-.cfg-ctx-minicart .cfg-bar__label { top: 26px; font-size: 10px; }
-.cfg-ctx-minicart .cfg-bar.has-two .cfg-bar__msg { margin-bottom: 30px; }
-.cfg-ctx-minicart .cfg-bar.has-two .cfg-bar__marker--shipping .cfg-bar__label { top: auto; bottom: 26px; }
+.cfg-ctx-minicart .cfg-bar,
+.cfg-ctx-compact .cfg-bar { padding: 10px 12px 30px; }
+.cfg-ctx-minicart .cfg-bar__msg,
+.cfg-ctx-compact .cfg-bar__msg { font-size: 13px; margin-bottom: 12px; }
+.cfg-ctx-minicart .cfg-bar__icon,
+.cfg-ctx-compact .cfg-bar__icon { width: 22px; height: 22px; font-size: 11px; }
+.cfg-ctx-minicart .cfg-bar__label,
+.cfg-ctx-compact .cfg-bar__label { top: 26px; font-size: 10px; }
+.cfg-ctx-minicart .cfg-bar.has-two .cfg-bar__msg,
+.cfg-ctx-compact .cfg-bar.has-two .cfg-bar__msg { margin-bottom: 30px; }
+.cfg-ctx-minicart .cfg-bar.has-two .cfg-bar__marker--shipping .cfg-bar__label,
+.cfg-ctx-compact .cfg-bar.has-two .cfg-bar__marker--shipping .cfg-bar__label { top: auto; bottom: 26px; }
 
 /* ---------- Gift chooser ---------- */
 .cfg-chooser {
@@ -95,7 +101,7 @@
 
 .cfg-chooser__grid {
 	display: grid;
-	grid-template-columns: repeat(3, minmax(0, 1fr));
+	grid-template-columns: repeat(var(--cfg-columns, 3), minmax(0, 1fr));
 	gap: 12px;
 }
 
@@ -127,7 +133,7 @@
 .cfg-gift__img img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; max-height: 170px; object-fit: contain; border-radius: 6px; margin: 0; }
 .cfg-gift__body { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; flex: 1; }
 .cfg-gift__name { font-size: 14px; font-weight: 600; line-height: 1.3; }
-.cfg-gift__price { font-size: 13px; }
+.cfg-gift__price { font-size: 13px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 .cfg-gift__price del { color: var(--cfg-muted); margin-right: 4px; }
 .cfg-gift__price ins { text-decoration: none; color: var(--cfg-success); font-weight: 700; }
 .cfg-gift__btn {
@@ -158,7 +164,32 @@
 	color: var(--cfg-accent);
 	font-size: 12px; font-weight: 600; white-space: nowrap;
 }
-.cfg-free { color: var(--cfg-success); font-weight: 700; text-decoration: none; }
+/* "GIFT" label instead of a price */
+.cfg-price-tag {
+	display: inline-block;
+	padding: 2px 8px;
+	border-radius: 4px;
+	background: var(--cfg-accent);
+	color: #fff;
+	font-size: 12px; font-weight: 700; letter-spacing: .06em; line-height: 1.5;
+	text-transform: uppercase; white-space: nowrap;
+}
+.cfg-gift__price .cfg-price-tag { align-self: flex-start; }
+
+/* Cart / Checkout blocks: hide 0,00 prices on gift lines, show the label instead. */
+.cfg-gift-item .wc-block-components-product-price,
+.cfg-gift-item .wc-block-cart-item__prices,
+.cfg-gift-item .wc-block-components-product-badge { display: none !important; }
+.cfg-gift-item .wc-block-cart-item__total-price-and-sale-badge-wrapper::before,
+.cfg-gift-item .wc-block-components-order-summary-item__total-price::before {
+	content: var(--cfg-gift-label, "GIFT");
+	display: inline-block;
+	padding: 2px 8px;
+	border-radius: 4px;
+	background: var(--cfg-accent);
+	color: #fff;
+	font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+}
 
 @media (max-width: 640px) {
 	.cfg-chooser__grid { grid-template-columns: 1fr; gap: 8px; }

@@ -48,9 +48,11 @@ add_action(
 		require_once CFG_PATH . 'includes/class-cfg-thresholds.php';
 		require_once CFG_PATH . 'includes/class-cfg-gift-manager.php';
 		require_once CFG_PATH . 'includes/class-cfg-frontend.php';
+		require_once CFG_PATH . 'includes/bricks/class-cfg-bricks.php';
 
 		CFG_Gift_Manager::init();
 		CFG_Frontend::init();
+		CFG_Bricks::init();
 
 		if ( is_admin() ) {
 			require_once CFG_PATH . 'includes/class-cfg-admin.php';
