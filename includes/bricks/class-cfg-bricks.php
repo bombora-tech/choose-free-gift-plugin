@@ -39,7 +39,7 @@ class CFG_Bricks {
 			'group' => 'cfgStyle',
 			'label' => esc_html__( 'Success colour', 'choose-free-gift' ),
 			'type'  => 'color',
-			'css'   => array( array( 'property' => '--cfg-success' ) ),
+			'css'   => array( array( 'property' => '--cfg-success-custom' ) ),
 		);
 		$c['cfgBorder'] = array(
 			'tab'   => 'content',

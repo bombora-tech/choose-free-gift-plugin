@@ -32,6 +32,9 @@ Na webu s Bricks jsou automatická umístění v košíku a pokladně ve výchoz
 
 AJAXové aktualizace Bricks košíku (změna množství, kupón, přidání do košíku, mini košík) obnovují bar i výběr dárku bez reloadu.
 
+## Pop-up „Přidáno do košíku“ / off-canvas
+Místo free-shipping shortcodu (např. WPify) vlož `[cfg_progress_bar context="compact"]`. Ukazuje zbývající částku do dárku i do dopravy zdarma a po každém přidání do košíku se sám obnoví (AJAX). Bary v mini košíku, pop-upu a off-canvasu se navzájem neruší.
+
 ## Další umístění
 Automaticky (bez Bricks): klasický košík, mini košík, pokladna, bloky Košík/Pokladna.
 Shortcody pro jiné buildery:

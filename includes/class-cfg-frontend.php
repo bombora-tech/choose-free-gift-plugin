@@ -167,7 +167,7 @@ class CFG_Frontend {
 		$preview = isset( $args['preview'] ) ? $args['preview'] : null;
 		$scope   = in_array( $context, array( 'minicart', 'compact' ), true ) ? 'mini' : 'page';
 
-		if ( $auto && ! empty( self::$explicit[ $type . '|' . $scope ] ) ) {
+		if ( $auto && 'page' === $scope && ! empty( self::$explicit[ $type . '|' . $scope ] ) ) {
 			return '';
 		}
 		if ( ! $auto ) {

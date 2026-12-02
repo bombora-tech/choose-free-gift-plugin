@@ -45,7 +45,7 @@ class CFG_Settings {
 			'place_checkout_bar'     => 'yes',
 			'place_checkout_chooser' => 'yes',
 			'place_blocks'           => 'yes',
-			'accent_color'           => '#8b1e3f',
+			'accent_color'           => '#6da305',
 			'texts'                  => array(),
 		);
 	}
@@ -65,6 +65,10 @@ class CFG_Settings {
 				}
 			}
 			self::$cache = wp_parse_args( is_array( $saved ) ? $saved : array(), $defaults );
+			// 1.1 → 1.2: old default wine red → shop green.
+			if ( '#8b1e3f' === strtolower( (string) self::$cache['accent_color'] ) ) {
+				self::$cache['accent_color'] = $defaults['accent_color'];
+			}
 		}
 		return self::$cache;
 	}

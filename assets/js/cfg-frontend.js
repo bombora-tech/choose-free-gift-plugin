@@ -37,6 +37,9 @@
 				return ctx === 'minicart' || ctx === 'compact';
 			};
 			var mini = isMini($a.attr('data-cfg-context'));
+			if (mini) {
+				return; // mini cart, popups, off-canvas can legitimately show their own bar.
+			}
 			var explicit = $('[data-cfg-widget="' + type + '"]:not([data-cfg-auto])').filter(function () {
 				return isMini($(this).attr('data-cfg-context')) === mini;
 			});

@@ -1,11 +1,17 @@
 /* Choose Free Gift – frontend */
 :root {
-	--cfg-accent: #8b1e3f;
-	--cfg-success: #2e7d32;
+	--cfg-accent: #6da305;
 	--cfg-border: #e5e1dc;
 	--cfg-muted: #6b6661;
 	--cfg-bg: #faf8f6;
 	--cfg-radius: 10px;
+}
+
+/* Derived colours – defined on components so a Bricks element can override --cfg-accent locally. */
+.cfg-widget, .cfg-badge, .cfg-gift-item {
+	--cfg-success: var(--cfg-success-custom, var(--cfg-accent));
+	--cfg-accent-dark: color-mix(in srgb, var(--cfg-accent) 72%, #000);
+	--cfg-accent-soft: color-mix(in srgb, var(--cfg-accent) 12%, #fff);
 }
 
 .cfg-widget.cfg-empty { display: none; }
@@ -19,7 +25,7 @@
 	padding: 14px 18px 34px;
 }
 .cfg-bar__msg { margin: 0 0 14px; font-size: 15px; line-height: 1.4; }
-.cfg-bar__msg strong { color: var(--cfg-accent); white-space: nowrap; }
+.cfg-bar__msg strong { color: var(--cfg-accent-dark); white-space: nowrap; }
 .cfg-bar.is-complete .cfg-bar__msg { color: var(--cfg-success); font-weight: 600; }
 
 .cfg-bar__track {
@@ -97,7 +103,7 @@
 .cfg-ico { display: inline-block; vertical-align: -0.125em; }
 .cfg-chooser__title { margin: 0; font-weight: 700; font-size: 17px; }
 .cfg-chooser__status { margin: 2px 0 0; font-size: 14px; color: var(--cfg-muted); }
-.cfg-chooser__status strong { color: var(--cfg-accent); white-space: nowrap; }
+.cfg-chooser__status strong { color: var(--cfg-accent-dark); white-space: nowrap; }
 
 .cfg-chooser__grid {
 	display: grid;
@@ -116,7 +122,7 @@
 	transition: border-color .15s, transform .15s, box-shadow .15s;
 }
 .cfg-gift:hover:not(.is-disabled) { border-color: var(--cfg-accent); transform: translateY(-2px); box-shadow: 0 4px 14px rgba(0,0,0,.06); }
-.cfg-gift.is-selected { border-color: var(--cfg-accent); background: color-mix(in srgb, var(--cfg-accent) 5%, #fff); }
+.cfg-gift.is-selected { border-color: var(--cfg-accent); background: color-mix(in srgb, var(--cfg-accent) 6%, #fff); box-shadow: 0 0 0 1px var(--cfg-accent); }
 .cfg-gift.is-selected::after {
 	content: "✓";
 	position: absolute; top: 8px; right: 8px;
@@ -125,6 +131,7 @@
 }
 .cfg-gift.is-disabled { cursor: not-allowed; }
 .cfg-gift.is-disabled .cfg-gift__img { filter: grayscale(.7); opacity: .6; }
+.cfg-gift.is-disabled .cfg-price-tag { background: #f2efeb; color: var(--cfg-muted); }
 .cfg-gift.is-soldout .cfg-gift__img { opacity: .35; }
 
 .cfg-gift__input { position: absolute; opacity: 0; pointer-events: none; }
@@ -142,10 +149,14 @@
 	padding: 7px 8px;
 	border-radius: 6px;
 	font-size: 13px; font-weight: 600;
-	background: var(--cfg-accent); color: #fff;
+	background: #fff; color: var(--cfg-accent-dark);
+	border: 1.5px solid var(--cfg-accent);
+	transition: background .15s, color .15s;
 }
-.cfg-gift.is-selected .cfg-gift__btn { background: var(--cfg-success); }
-.cfg-gift.is-disabled .cfg-gift__btn { background: #eee9e3; color: var(--cfg-muted); font-weight: 500; }
+.cfg-gift:hover:not(.is-disabled) .cfg-gift__btn { background: var(--cfg-accent-soft); }
+.cfg-gift.is-selected .cfg-gift__btn,
+.cfg-gift.is-selected:hover .cfg-gift__btn { background: var(--cfg-accent); color: #fff; }
+.cfg-gift.is-disabled .cfg-gift__btn { background: #f2efeb; border-color: #e2ddd7; color: var(--cfg-muted); font-weight: 500; }
 
 .cfg-none {
 	display: inline-flex; align-items: center; gap: 6px;
@@ -160,8 +171,8 @@
 	display: inline-block;
 	margin-left: 6px; padding: 2px 8px;
 	border-radius: 99px;
-	background: color-mix(in srgb, var(--cfg-accent) 10%, #fff);
-	color: var(--cfg-accent);
+	background: var(--cfg-accent-soft);
+	color: var(--cfg-accent-dark);
 	font-size: 12px; font-weight: 600; white-space: nowrap;
 }
 /* "GIFT" label instead of a price */
@@ -169,8 +180,8 @@
 	display: inline-block;
 	padding: 2px 8px;
 	border-radius: 4px;
-	background: var(--cfg-accent);
-	color: #fff;
+	background: var(--cfg-accent-soft);
+	color: var(--cfg-accent-dark);
 	font-size: 12px; font-weight: 700; letter-spacing: .06em; line-height: 1.5;
 	text-transform: uppercase; white-space: nowrap;
 }
@@ -186,8 +197,8 @@
 	display: inline-block;
 	padding: 2px 8px;
 	border-radius: 4px;
-	background: var(--cfg-accent);
-	color: #fff;
+	background: var(--cfg-accent-soft);
+	color: var(--cfg-accent-dark);
 	font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
 }
 
