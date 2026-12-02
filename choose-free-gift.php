@@ -3,7 +3,7 @@
  * Plugin Name:       Choose Free Gift
  * Plugin URI:        https://github.com/bombora-tech/choose-free-gift-plugin
  * Description:       Customer chooses 1 of 3 free gifts in the cart once the discounted goods total reaches a threshold. Combined progress bar for free gift + free shipping. Works with WPML and single-language sites.
- * Version:           1.0.0
+ * Version:           1.1.0
  * Author:            Bombora group s.r.o.
  * Text Domain:       choose-free-gift
  * Requires at least: 6.0
@@ -11,11 +11,12 @@
  * WC requires at least: 7.0
  * WC tested up to:   10.3
  * License:           GPL-2.0-or-later
+ * Update URI:        https://github.com/bombora-tech/choose-free-gift-plugin
  */
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'CFG_VERSION', '1.0.0' );
+define( 'CFG_VERSION', '1.1.0' );
 define( 'CFG_FILE', __FILE__ );
 define( 'CFG_PATH', plugin_dir_path( __FILE__ ) );
 define( 'CFG_URL', plugin_dir_url( __FILE__ ) );
@@ -53,6 +54,12 @@ add_action(
 		CFG_Gift_Manager::init();
 		CFG_Frontend::init();
 		CFG_Bricks::init();
+
+		// Updater runs in admin and in WP cron (automatic background updates).
+		if ( is_admin() || wp_doing_cron() || ( defined( 'WP_CLI' ) && WP_CLI ) ) {
+			require_once CFG_PATH . 'includes/class-cfg-updater.php';
+			CFG_Updater::init();
+		}
 
 		if ( is_admin() ) {
 			require_once CFG_PATH . 'includes/class-cfg-admin.php';

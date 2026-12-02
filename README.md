@@ -45,3 +45,17 @@ Shortcody pro jiné buildery:
 
 ## Požadavky
 WordPress 6.0+, WooCommerce 7.0+ (testováno na WP 7.1.5 + WooCommerce 11.3.1, klasický i blokový košík), PHP 7.4+. HPOS kompatibilní.
+
+## Aktualizace
+Plugin se aktualizuje přímo z administrace WordPressu (Pluginy → „K dispozici je nová verze“, odkaz „Zkontrolovat aktualizace“; lze zapnout i automatické aktualizace). Zdroj: GitHub Releases tohoto repa.
+
+**Vydání nové verze:**
+1. Zvýšit `Version:` v hlavičce `choose-free-gift.php` a `CFG_VERSION` (např. 1.2.0).
+2. Commit + push do `main`.
+3. Na GitHubu vytvořit Release s tagem `v1.2.0` (Releases → Draft a new release → Publish).
+4. GitHub Action (`.github/workflows/release.yml`) ověří, že tag odpovídá verzi, a přiloží `choose-free-gift.zip`.
+5. Weby novou verzi uvidí do 12 hodin, nebo hned po kliknutí na „Zkontrolovat aktualizace“.
+
+Repo je veřejné, token není potřeba. Kdyby se repo změnilo na soukromé (nebo kvůli limitu GitHub API): do `wp-config.php` přidat `define( 'CFG_GITHUB_TOKEN', 'github_pat_…' );` (fine-grained token, jen čtení Contents tohoto repa).
+
+Složka pluginu na webu může mít libovolný název – updater si ji při aktualizaci sám zachová.
