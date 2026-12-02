@@ -54,6 +54,7 @@ Plugin se aktualizuje přímo z administrace WordPressu (Pluginy → „K dispoz
 2. Commit + push do `main`.
 3. Pushnout tag: `git tag v1.2.0 && git push origin v1.2.0` – nebo na GitHubu vytvořit Release s tagem `v1.2.0`.
 4. GitHub Action (`.github/workflows/release.yml`) ověří, že tag odpovídá verzi, vytvoří Release a přiloží `choose-free-gift.zip`.
+   *(Bez Releasu to funguje také: updater pak čte verzi přímo z větve `main` – stačí bod 1 a 2. Release s přiloženým ZIPem je čistší a doporučený.)*
 5. Weby novou verzi uvidí do 12 hodin, nebo hned po kliknutí na „Zkontrolovat aktualizace“.
 
 Repo je veřejné, token není potřeba. Kdyby se repo změnilo na soukromé (nebo kvůli limitu GitHub API): do `wp-config.php` přidat `define( 'CFG_GITHUB_TOKEN', 'github_pat_…' );` (fine-grained token, jen čtení Contents tohoto repa).
