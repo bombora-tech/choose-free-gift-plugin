@@ -1,8 +1,10 @@
 name: Release ZIP
 
-# Publishing a GitHub Release (tag vX.Y.Z) builds choose-free-gift.zip and attaches it.
-# WordPress sites pick it up via the built-in updater (Plugin Update Checker).
+# Pushing a tag vX.Y.Z (or publishing a Release in the GitHub UI) creates the Release if needed,
+# builds choose-free-gift.zip and attaches it. WordPress sites pick it up via the built-in updater.
 on:
+  push:
+    tags: ['v*']
   release:
     types: [published]
 
@@ -32,4 +34,6 @@ jobs:
       - name: Attach to release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "$GITHUB_REF_NAME" build/choose-free-gift.zip --clobber
+        run: |
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --generate-notes
+          gh release upload "$GITHUB_REF_NAME" build/choose-free-gift.zip --clobber

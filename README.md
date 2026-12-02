@@ -52,8 +52,8 @@ Plugin se aktualizuje přímo z administrace WordPressu (Pluginy → „K dispoz
 **Vydání nové verze:**
 1. Zvýšit `Version:` v hlavičce `choose-free-gift.php` a `CFG_VERSION` (např. 1.2.0).
 2. Commit + push do `main`.
-3. Na GitHubu vytvořit Release s tagem `v1.2.0` (Releases → Draft a new release → Publish).
-4. GitHub Action (`.github/workflows/release.yml`) ověří, že tag odpovídá verzi, a přiloží `choose-free-gift.zip`.
+3. Pushnout tag: `git tag v1.2.0 && git push origin v1.2.0` – nebo na GitHubu vytvořit Release s tagem `v1.2.0`.
+4. GitHub Action (`.github/workflows/release.yml`) ověří, že tag odpovídá verzi, vytvoří Release a přiloží `choose-free-gift.zip`.
 5. Weby novou verzi uvidí do 12 hodin, nebo hned po kliknutí na „Zkontrolovat aktualizace“.
 
 Repo je veřejné, token není potřeba. Kdyby se repo změnilo na soukromé (nebo kvůli limitu GitHub API): do `wp-config.php` přidat `define( 'CFG_GITHUB_TOKEN', 'github_pat_…' );` (fine-grained token, jen čtení Contents tohoto repa).
