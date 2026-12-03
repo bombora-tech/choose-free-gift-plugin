@@ -35,6 +35,9 @@ AJAXové aktualizace Bricks košíku (změna množství, kupón, přidání do k
 ## Pop-up „Přidáno do košíku“ / off-canvas
 Místo free-shipping shortcodu (např. WPify) vlož `[cfg_progress_bar context="compact"]`. Ukazuje zbývající částku do dárku i do dopravy zdarma a po každém přidání do košíku se sám obnoví (AJAX). Bary v mini košíku, pop-upu a off-canvasu se navzájem neruší.
 
+## Nástroj: náhrada WPify shortcodu
+WooCommerce → Free Gift → dole **„Tool: replace WPify free-shipping shortcode“**. Najde WPify shipping shortcody v Bricks šablonách a stránkách (všechny WPML jazykové verze), šablony pokladny předvybere, nahradí je `[cfg_progress_bar context="compact"]` a volitelně vypne automatický bar nahoře na pokladně. Původní obsah se zálohuje – tlačítko „Restore original WPify shortcodes“ vrátí vše zpět.
+
 ## Další umístění
 Automaticky (bez Bricks): klasický košík, mini košík, pokladna, bloky Košík/Pokladna.
 Shortcody pro jiné buildery:

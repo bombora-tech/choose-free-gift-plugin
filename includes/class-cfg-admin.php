@@ -116,7 +116,7 @@ class CFG_Admin {
 
 		$yes_no = array( 'enabled', 'allow_none', 'show_locked', 'show_regular_price', 'hide_out_of_stock', 'auto_select_first', 'place_cart_bar', 'place_cart_chooser', 'place_minicart_bar', 'place_checkout_bar', 'place_checkout_chooser', 'place_blocks' );
 		foreach ( $yes_no as $key ) {
-			$out[ $key ] = ! empty( $input[ $key ] ) ? 'yes' : 'no';
+			$out[ $key ] = ( ! empty( $input[ $key ] ) && 'no' !== $input[ $key ] ) ? 'yes' : 'no';
 		}
 
 		$gifts = array();
@@ -319,6 +319,7 @@ class CFG_Admin {
 
 				<?php submit_button(); ?>
 			</form>
+			<?php CFG_Tools::render(); ?>
 		</div>
 		<script type="text/html" id="tmpl-cfg-row">
 			<tr>
